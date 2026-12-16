@@ -19,11 +19,18 @@ public import Submission.Disproof
 
 @[expose] public section
 
-/- The definition and the proposition under the negation are from
-https://github.com/google-deepmind/formal-conjectures/blob/3bc39c3ca064f803f3c959ece04039846e6b3b33/FormalConjectures/ErdosProblems/1111.lean
-The mathematical disproof is due to Chenghua Liu and Boning Meng,
-arXiv:2611.24735. We formalize a weaker case with clique number below
-four and c = 7. -/
+/-!
+# Lean formalization of Liu and Meng’s disproof of Erdős 1111
+
+Chenghua Liu and Boning Meng, A disproof of the El-Zahar-Erdős conjecture,
+arXiv:2611.24735 (2026), https://arxiv.org/abs/2611.24735.
+
+Liu and Meng constructed triangle-free graphs of arbitrarily large girth.
+We formalize the weaker case with clique number below 4 and `c = 7`.
+
+The definition and the proposition under the negation are from
+[Formal Conjectures](https://github.com/google-deepmind/formal-conjectures/blob/3bc39c3ca064f803f3c959ece04039846e6b3b33/FormalConjectures/ErdosProblems/1111.lean#L36-L68).
+-/
 
 namespace Erdos1111
 
@@ -32,6 +39,10 @@ no edge between `A` and `B`. -/
 def Anticomplete {V : Type*} (G : SimpleGraph V) (A B : Set V) : Prop :=
   Disjoint A B ∧ ∀ a ∈ A, ∀ b ∈ B, ¬ G.Adj a b
 
+/-- The case of clique number below 4 and `c = 7` suffices to refute the full assertion.
+
+Chenghua Liu and Boning Meng, A disproof of the El-Zahar-Erdős conjecture,
+arXiv:2611.24735 (2026), https://arxiv.org/abs/2611.24735. -/
 theorem erdos_1111 :
     ¬(∀ t c : ℕ, 1 ≤ t → 1 ≤ c → ∃ d : ℕ, 1 ≤ d ∧
       ∀ (V : Type*) [Finite V] (G : SimpleGraph V),

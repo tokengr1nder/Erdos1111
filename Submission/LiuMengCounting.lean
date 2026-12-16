@@ -10,8 +10,11 @@ public import Mathlib.Tactic.FieldSimp
 /-!
 # Finite bounds for the sparsity event
 
-Based on Liu and Meng, arXiv:2611.24735v1, Lemma 3. We use an exponential
-moment and a generating function for the size layers in the union bound.
+Chenghua Liu and Boning Meng, A disproof of the El-Zahar-Erdős conjecture,
+arXiv:2611.24735 (2026), https://arxiv.org/abs/2611.24735.
+
+We adapt Lemma 3 using an exponential moment and a generating function
+for the size layers in the union bound.
 -/
 
 namespace Erdos1111.LiuMeng

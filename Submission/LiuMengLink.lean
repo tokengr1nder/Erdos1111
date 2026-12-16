@@ -8,7 +8,10 @@ public import Submission.LiuMengWeights
 /-!
 # Linking the ordered blocks with high probability
 
-Adapted from Chenghua Liu and Boning Meng, arXiv:2611.24735v1, §§2–3.
+Chenghua Liu and Boning Meng, A disproof of the El-Zahar-Erdős conjecture,
+arXiv:2611.24735 (2026), https://arxiv.org/abs/2611.24735.
+
+We adapt §§2–3 of the paper.
 Any failed link produces an empty rectangle of large total edge probability.
 We sum over all ordered pairs of vertex subsets, counting each rectangle
 only once regardless of the blocks in which it occurs.

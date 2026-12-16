@@ -9,6 +9,12 @@ public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 
 The threshold is quantified before the finite vertex type, so it is uniform over all finite
 simple graphs.
+
+This module supports the formalization of the weaker case with clique number below 4
+and `c = 7` from the following paper.
+
+Chenghua Liu and Boning Meng, A disproof of the El-Zahar-Erdős conjecture,
+arXiv:2611.24735 (2026), https://arxiv.org/abs/2611.24735.
 -/
 
 open Set

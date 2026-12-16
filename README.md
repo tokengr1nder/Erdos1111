@@ -1,11 +1,10 @@
 # Lean formalization of a weaker case of Liu and Meng’s disproof of Erdős 1111
 
-**Chenghua Liu and Boning Meng** disproved the El-Zahar–Erdős conjecture in
-[*A disproof of the El-Zahar–Erdős conjecture*](https://arxiv.org/abs/2611.24735)
-(arXiv:2611.24735). They obtain triangle-free graphs of arbitrarily large
-girth. This repository formalizes a weaker case in Lean, with **clique
-number below 4 and $c = 7$**. The mathematical result is theirs.
-We claim no new mathematical result.
+Chenghua Liu and Boning Meng, A disproof of the El-Zahar-Erdős conjecture, arXiv:2611.24735 (2026), https://arxiv.org/abs/2611.24735.
+
+**Liu and Meng** disproved the conjecture using triangle-free graphs of
+arbitrarily large girth. This repository formalizes a weaker case in Lean,
+with **clique number below 4 and $c = 7$**. We claim no new mathematical result.
 
 ## What the Lean theorem says
 

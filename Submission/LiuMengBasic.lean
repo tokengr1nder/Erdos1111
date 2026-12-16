@@ -9,7 +9,10 @@ public import Mathlib.Data.Finset.Prod
 /-!
 # Ordered blocks for a counterexample to Erdős 1111
 
-Adapted from Chenghua Liu and Boning Meng, arXiv:2611.24735v1, §§2–3.
+Chenghua Liu and Boning Meng, A disproof of the El-Zahar-Erdős conjecture,
+arXiv:2611.24735 (2026), https://arxiv.org/abs/2611.24735.
+
+We adapt §§2–3 of the paper.
 We use a scale D with link threshold n/D and thin threshold n/D^12.
 Only sets on which *all* pairs are weak need a sparsity estimate.
 -/

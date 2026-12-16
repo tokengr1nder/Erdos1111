@@ -11,9 +11,11 @@ public import Mathlib.Algebra.Order.Ring.Basic
 /-!
 # The ordered cut in the Liu–Meng construction
 
-Based on Chenghua Liu and Boning Meng, *A disproof of the El-Zahar–Erdős
-conjecture*, arXiv:2611.24735, Lemma 2. We use only the sparsity hypothesis
-for sets on which every pair is weak. A set of chromatic number at least
+Chenghua Liu and Boning Meng, A disproof of the El-Zahar-Erdős conjecture,
+arXiv:2611.24735 (2026), https://arxiv.org/abs/2611.24735.
+
+We adapt Lemma 2 using only the sparsity hypothesis for sets on which
+every pair is weak. A set of chromatic number at least
 seven must contain two strong block pairs in succession. Comparing the two
 cuts of two such sets gives a link between them.
 -/

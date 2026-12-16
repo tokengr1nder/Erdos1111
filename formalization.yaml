@@ -16,7 +16,7 @@ project:
   license: Apache-2.0
 
 sources:
-  - title: "A disproof of the El-Zahar–Erdős conjecture"
+  - title: "A disproof of the El-Zahar-Erdős conjecture"
     authors:
       - Chenghua Liu
       - Boning Meng
@@ -25,7 +25,8 @@ sources:
     location: "Theorem 1, Lemmas 2 and 3, Sections 2 and 3"
     relationship: adapts
     note: >-
-      The mathematics is due to Liu and Meng. We use their ordered
+      Chenghua Liu and Boning Meng, A disproof of the El-Zahar-Erdős conjecture, arXiv:2611.24735 (2026), https://arxiv.org/abs/2611.24735.
+      We use their ordered
       blocks and bound the probability of a four-clique directly.
       We omit the short-cycle deletion and the stronger girth conclusion.
   - title: "Erdős Problems, problem 1111"

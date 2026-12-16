@@ -9,7 +9,10 @@ public import Submission.LiuMengLayers
 /-!
 # Sparsity in the ordered block construction
 
-Adapted from Chenghua Liu and Boning Meng, arXiv:2611.24735v1, Lemma 3.
+Chenghua Liu and Boning Meng, A disproof of the El-Zahar-Erdős conjecture,
+arXiv:2611.24735 (2026), https://arxiv.org/abs/2611.24735.
+
+We adapt Lemma 3 of the paper.
 For each nonempty thin set we use the first moment estimate to choose a
 tail bound. Summing the bounds by cardinality controls all such sets at once.
 -/

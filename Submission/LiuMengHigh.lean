@@ -8,7 +8,10 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 /-!
 # Chromatic lower bound for the ordered blocks
 
-Adapted from Chenghua Liu and Boning Meng, arXiv:2611.24735v1, §3.
+Chenghua Liu and Boning Meng, A disproof of the El-Zahar-Erdős conjecture,
+arXiv:2611.24735 (2026), https://arxiv.org/abs/2611.24735.
+
+We adapt §3 of the paper.
 Here we keep every vertex of every block. A color occurring most often in
 one block cannot also occur most often in another when the number of colors
 is smaller than the number of blocks.

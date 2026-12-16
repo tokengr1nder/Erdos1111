@@ -10,6 +10,12 @@ public import Submission.Definitions
 An explicit finite counterexample normally lives in universe zero, while `Works.{u}` quantifies
 over vertex types in an arbitrary universe. This file supplies the graph-isomorphism and
 `ULift` transfer needed to use one checked counterexample in every universe.
+
+This module supports the formalization of the weaker case with clique number below 4
+and `c = 7` from the following paper.
+
+Chenghua Liu and Boning Meng, A disproof of the El-Zahar-Erdős conjecture,
+arXiv:2611.24735 (2026), https://arxiv.org/abs/2611.24735.
 -/
 
 open Set

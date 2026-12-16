@@ -9,7 +9,10 @@ public import Mathlib.Tactic.NormNum
 /-!
 # Choosing the scales in the ordered block construction
 
-Adapted from Chenghua Liu and Boning Meng, arXiv:2611.24735v1, §§2–3.
+Chenghua Liu and Boning Meng, A disproof of the El-Zahar-Erdős conjecture,
+arXiv:2611.24735 (2026), https://arxiv.org/abs/2611.24735.
+
+We adapt §§2–3 of the paper.
 The pairs are ordered by increasing second index, breaking ties by decreasing
 first index. At each step the scale is raised to the twelfth power. We choose
 the common block size only after fixing all these scales.

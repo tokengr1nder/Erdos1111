@@ -11,7 +11,10 @@ public import Mathlib.Tactic.Ring
 /-!
 # A clique estimate for the ordered block construction
 
-Adapted from Chenghua Liu and Boning Meng, arXiv:2611.24735v1, §3.
+Chenghua Liu and Boning Meng, A disproof of the El-Zahar-Erdős conjecture,
+arXiv:2611.24735 (2026), https://arxiv.org/abs/2611.24735.
+
+We adapt §3 of the paper.
 For the disproof it suffices to exclude four-cliques. A fixed ordered
 quadruple requires six distinct chosen coordinates. Their total weight
 after summing over all quadruples is at most `(r*n)^4 * (M/n)^6`.

@@ -8,6 +8,9 @@ public import Mathlib.Analysis.Complex.Exponential
 /-!
 # Finite product weights for the Liu–Meng construction
 
+Chenghua Liu and Boning Meng, A disproof of the El-Zahar-Erdős conjecture,
+arXiv:2611.24735 (2026), https://arxiv.org/abs/2611.24735.
+
 We sum over all subsets of a finite type. The same product identity gives
 normalization, the two containment events, and the exponential moment used
 to bound the upper tail of an intersection size.

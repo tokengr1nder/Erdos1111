@@ -7,7 +7,14 @@ public import Mathlib.Data.Fin.Tuple.Basic
 
 @[expose] public section
 
-/-! # Coloring finite vertex sets and extracting minimal obstructions -/
+/-! # Coloring finite vertex sets and extracting minimal obstructions
+
+This module supports the formalization of the weaker case with clique number below 4
+and `c = 7` from the following paper.
+
+Chenghua Liu and Boning Meng, A disproof of the El-Zahar-Erdős conjecture,
+arXiv:2611.24735 (2026), https://arxiv.org/abs/2611.24735.
+-/
 
 namespace Erdos1111
 

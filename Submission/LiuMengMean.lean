@@ -11,7 +11,10 @@ public import Mathlib.Tactic.Ring
 /-!
 # A first moment bound for thin sets of vertices
 
-Adapted from Chenghua Liu and Boning Meng, arXiv:2611.24735, Lemma 3.
+Chenghua Liu and Boning Meng, A disproof of the El-Zahar-Erdős conjecture,
+arXiv:2611.24735 (2026), https://arxiv.org/abs/2611.24735.
+
+We adapt Lemma 3 of the paper.
 For a thin set of size m, the smaller end of each block pair has size at
 most both m and n/D^12. Cubing the proposed bound lets us use the first
 bound twice and the second once.

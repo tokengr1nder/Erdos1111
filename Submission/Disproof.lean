@@ -13,9 +13,12 @@ public import Submission.UniverseTransfer
 /-!
 # Formalizing the Liu–Meng disproof of Erdős Problem 1111
 
-Based on Chenghua Liu and Boning Meng, *A disproof of the El-Zahar–Erdős
-conjecture*, arXiv:2611.24735v1, Theorem 1 and Lemmas 2–3.
-We only need a fixed clique bound. Counting four-cliques directly lets
+Chenghua Liu and Boning Meng, A disproof of the El-Zahar-Erdős conjecture,
+arXiv:2611.24735 (2026), https://arxiv.org/abs/2611.24735.
+
+Liu and Meng constructed triangle-free graphs of arbitrarily large girth.
+We formalize the weaker case with clique number below 4 and `c = 7`.
+We adapt Theorem 1 and Lemmas 2–3. Counting four-cliques directly lets
 us keep all the vertices and dispense with the high-girth deletion step.
 -/
 
@@ -75,7 +78,10 @@ theorem not_works_four_seven (d : ℕ) (hd : 1 ≤ d) : ¬Works.{u} 4 7 d := by
   exact not_works_of_counterexample_zero (LiuMeng.graph s) hchrom
     ((cliqueNum_lt_iff_cliqueFree _ _).mpr hclique) hpair
 
-/-- The full assertion in Erdős Problem 1111 is false. -/
+/-- The case `(t, c) = (4, 7)` refutes the full assertion in Erdős Problem 1111.
+
+Chenghua Liu and Boning Meng, A disproof of the El-Zahar-Erdős conjecture,
+arXiv:2611.24735 (2026), https://arxiv.org/abs/2611.24735. -/
 theorem not_conjecture : ¬Conjecture.{u} := by
   intro h
   obtain ⟨d, hd, hw⟩ := h 4 7 (by decide) (by decide)

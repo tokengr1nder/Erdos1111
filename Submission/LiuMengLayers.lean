@@ -8,7 +8,10 @@ public import Mathlib.Analysis.Complex.ExponentialBounds
 /-!
 # Summing the sparse-set failure probabilities
 
-Adapted from Chenghua Liu and Boning Meng, arXiv:2611.24735v1, §§2–3.
+Chenghua Liu and Boning Meng, A disproof of the El-Zahar-Erdős conjecture,
+arXiv:2611.24735 (2026), https://arxiv.org/abs/2611.24735.
+
+We adapt §§2–3 of the paper.
 We bound the contribution of sets of cardinality `m` by evaluating the
 subset generating function at `m / N`, where `N` is the number of vertices.
 -/
