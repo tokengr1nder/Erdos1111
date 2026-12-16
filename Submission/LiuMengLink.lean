@@ -41,8 +41,7 @@ private theorem rectangle_mass (D : Fin r → Fin r → ℝ) (p : Ed r n → ℝ
     _ = ∑ _e ∈ U ×ˢ V, D i j ^ 3 / n := by
       rw [Finset.sum_const, nsmul_eq_mul, Finset.card_product, Nat.cast_mul]
     _ = _ := by
-      apply Finset.sum_congr rfl
-      intro e heUV
+      refine Finset.sum_congr rfl fun e heUV => ?_
       obtain ⟨hx, hy⟩ := Finset.mem_product.mp heUV
       rw [he, hU _ hx, hV _ hy]
 
@@ -76,41 +75,24 @@ theorem link_bound (D : Fin r → Fin r → ℝ) (p : Ed r n → ℝ)
   let R := Finset (Vtx r n) × Finset (Vtx r n)
   let rect (b : R) := b.1 ×ˢ b.2
   let a : ℝ := ((r * n : ℕ) : ℝ) * 16
-  let cost (b : R) (s : Finset (Ed r n)) : ℝ :=
-    if a ≤ ∑ e ∈ rect b, p e then
-      if Disjoint (rect b) s then wt p s else 0
-    else 0
-  have hnonneg (b : R) (s : Finset (Ed r n)) : 0 ≤ cost b s := by
-    unfold cost
-    split_ifs <;> first | exact wt_nonneg hp s | exact le_rfl
-  calc
-    _ ≤ ∑ s : Finset (Ed r n), ∑ b : R, cost b s := by
-      apply Finset.sum_le_sum
-      intro s _
-      split
-      · rename_i h
-        unfold Linked at h
-        push Not at h
-        obtain ⟨i, j, _, U, V, hU, hV, hu, hv, hmiss⟩ := h
-        have hd : Disjoint (U ×ˢ V) s := by
-          apply Finset.disjoint_left.mpr
-          intro e heUV
-          obtain ⟨hx, hy⟩ := Finset.mem_product.mp heUV
-          exact hmiss e.1 hx e.2 hy
-        have hm := rectangle_mass D p hn hD he i j U V hU hV hu hv
-        calc
-          wt p s = cost (U,V) s := by simp only [cost, rect, a, ite_eq_left hm, ite_eq_left hd]
-          _ ≤ _ := Finset.single_le_sum (fun b _ => hnonneg b s) (Finset.mem_univ (U,V))
-      · exact Finset.sum_nonneg (fun b _ => hnonneg b s)
-    _ = ∑ b : R, ∑ s : Finset (Ed r n), cost b s := Finset.sum_comm
-    _ ≤ ∑ _b : R, Real.exp (-a) := by
-      apply Finset.sum_le_sum
-      intro b _
-      by_cases hm : a ≤ ∑ e ∈ rect b, p e
-      · simp only [cost, ite_eq_left hm]
-        exact (sum_wt_miss hp (rect b)).trans (Real.exp_le_exp.mpr (neg_le_neg hm))
-      · simp only [cost, ite_eq_right hm, Finset.sum_const_zero]
-        exact (Real.exp_pos _).le
-    _ ≤ _ := count_rectangles hr hn
+  let bad (b : R) (s : Finset (Ed r n)) :=
+    a ≤ (∑ e ∈ rect b, p e) ∧ Disjoint (rect b) s
+  refine (wt_union_bound hp (P := fun s => ¬Linked D s) bad ?_).trans
+    ((Finset.sum_le_sum ?_).trans (count_rectangles hr hn))
+  · intro s h
+    unfold Linked at h
+    push Not at h
+    obtain ⟨i, j, _, U, V, hU, hV, hu, hv, hmiss⟩ := h
+    refine ⟨(U, V), rectangle_mass D p hn hD he i j U V hU hV hu hv,
+      Finset.disjoint_left.mpr ?_⟩
+    intro e heUV
+    obtain ⟨hx, hy⟩ := Finset.mem_product.mp heUV
+    exact hmiss e.1 hx e.2 hy
+  · intro b _
+    by_cases hm : a ≤ ∑ e ∈ rect b, p e
+    · simp only [bad, hm, true_and]
+      exact (sum_wt_miss hp (rect b)).trans (Real.exp_le_exp.mpr (neg_le_neg hm))
+    · simp only [bad, hm, false_and, ite_false, Finset.sum_const_zero]
+      exact (Real.exp_pos _).le
 
 end Erdos1111.LiuMeng

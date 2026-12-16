@@ -49,17 +49,10 @@ private theorem pair_bound {t r n m D u v : ℝ}
     (hs : u * D ^ 12 ≤ n ∨ v * D ^ 12 ≤ n) :
     t * r ^ 2 * (u * v * (D ^ 3 / n)) ≤ m := by
   rw [← mul_div_assoc, ← mul_div_assoc, div_le_iff₀ hn]
+  have bound (u : ℝ) := small_end_bound (u := u) hn hm hD hbig hcube
   rcases hs with h | h
-  · have hle := small_end_bound hn hm hD hbig hcube hu hum h
-    calc
-      _ = (t * r ^ 2 * D ^ 3 * u) * v := by ring
-      _ ≤ n * m := mul_le_mul hle hvm hv hn.le
-      _ = _ := mul_comm _ _
-  · have hle := small_end_bound hn hm hD hbig hcube hv hvm h
-    calc
-      _ = (t * r ^ 2 * D ^ 3 * v) * u := by ring
-      _ ≤ n * m := mul_le_mul hle hum hu hn.le
-      _ = _ := mul_comm _ _
+  · simpa only [mul_assoc, mul_left_comm, mul_comm] using mul_le_mul (bound u hu hum h) hvm hv hn.le
+  · simpa only [mul_assoc, mul_left_comm, mul_comm] using mul_le_mul (bound v hv hvm h) hum hu hn.le
 
 /-- The expected number of edges of a thin set is at most its size
 divided by the parameter used in the exponential moment estimate. -/
@@ -79,44 +72,29 @@ theorem mean_le {r n : ℕ} (D : Fin r → Fin r → ℝ) (p : Ed r n → ℝ)
   have hpair (b : Fin r × Fin r) :
       t * (r : ℝ) ^ 2 * (∑ e ∈ arcs X with block e = b, p e) ≤ X.card := by
     obtain ⟨i, j⟩ := b
-    by_cases hij : i < j
-    · have hset : (arcs X).filter (fun e => block e = (i, j)) =
-          fiber X i ×ˢ fiber X j := by
-        ext ⟨x, y⟩
-        simp only [arcs, fiber, block, Finset.mem_filter, Finset.mem_product, Prod.mk.injEq]
-        constructor
-        · rintro ⟨⟨⟨hx, hy⟩, _⟩, hxi, hyj⟩
-          exact ⟨⟨hx, hxi⟩, hy, hyj⟩
-        · rintro ⟨⟨hx, hxi⟩, hy, hyj⟩
-          exact ⟨⟨⟨hx, hy⟩, by rw [hxi, hyj]; exact hij⟩, hxi, hyj⟩
-      have hconst : (∑ e ∈ arcs X with block e = (i, j), p e) =
+    have hset : (arcs X).filter (fun e => block e = (i, j)) =
+        if i < j then fiber X i ×ˢ fiber X j else ∅ := by
+      ext ⟨x, y⟩
+      simp only [arcs, block, Finset.mem_filter, Finset.mem_product, Prod.mk.injEq]
+      split
+      · simp only [fiber, Finset.mem_product, Finset.mem_filter]; grind
+      · simp only [Finset.notMem_empty]; grind
+    rw [hset]
+    split
+    · rename_i hij
+      have hconst : (∑ e ∈ fiber X i ×ˢ fiber X j, p e) =
           ∑ _e ∈ fiber X i ×ˢ fiber X j, D i j ^ 3 / n := by
-        rw [hset]
-        apply Finset.sum_congr rfl
-        intro e he'
+        refine Finset.sum_congr rfl fun e he' => ?_
         obtain ⟨hx, hy⟩ := Finset.mem_product.mp he'
-        have hxi : e.1.1 = i := (Finset.mem_filter.mp hx).2
-        have hyj : e.2.1 = j := (Finset.mem_filter.mp hy).2
-        rw [he, hxi, hyj]
+        rw [he, (Finset.mem_filter.mp hx).2, (Finset.mem_filter.mp hy).2]
       rw [hconst, Finset.sum_const, nsmul_eq_mul, Finset.card_product, Nat.cast_mul]
       exact pair_bound hn' hm (hD i j) (hbig i j) hcube (Nat.cast_nonneg _)
         (Nat.cast_nonneg _) (hf i) (hf j) (hthin i j hij)
-    · have hempty : (arcs X).filter (fun e => block e = (i, j)) = ∅ := by
-        apply Finset.filter_eq_empty_iff.mpr
-        intro e he' heq
-        have hlt : e.1.1 < e.2.1 := (Finset.mem_filter.mp he').2
-        have h : e.1.1 = i ∧ e.2.1 = j := Prod.mk.inj heq
-        rw [h.1, h.2] at hlt
-        exact hij hlt
-      rw [hempty, Finset.sum_empty, mul_zero]
-      exact hm.le
+    · rw [Finset.sum_empty, mul_zero]; exact hm.le
   have htotal := Finset.sum_le_sum (s := Finset.univ) (fun b _ => hpair b)
   rw [← Finset.mul_sum, Finset.sum_fiberwise, Finset.sum_const, nsmul_eq_mul,
     Finset.card_univ, Fintype.card_prod, Fintype.card_fin, Nat.cast_mul] at htotal
   apply le_of_mul_le_mul_right _ (pow_pos hr' 2)
-  calc
-    _ = t * (r : ℝ) ^ 2 * (∑ e ∈ arcs X, p e) := by ring
-    _ ≤ _ := htotal
-    _ = _ := by ring
+  simpa only [sq, mul_assoc, mul_comm, mul_left_comm] using htotal
 
 end Erdos1111.LiuMeng

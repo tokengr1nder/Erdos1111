@@ -24,11 +24,9 @@ open Finset
 theorem exists_tilt {m N : ℝ} (hm : 0 < m) (hle : m ≤ N) :
     ∃ t : ℝ, 1 ≤ t ∧ t ^ 3 * m ^ 2 = (64 * N) ^ 2 := by
   have h : 1 ≤ 64 * N / m := (one_le_div hm).mpr (by linarith)
-  let a := (64 * N / m) ^ 2
-  have ha : 1 ≤ a := one_le_pow₀ h
-  refine ⟨a ^ (((3 : ℕ) : ℝ)⁻¹), Real.one_le_rpow ha (by norm_num), ?_⟩
+  have ha : 1 ≤ (64 * N / m) ^ 2 := one_le_pow₀ h
+  refine ⟨((64 * N / m) ^ 2) ^ (((3 : ℕ) : ℝ)⁻¹), Real.one_le_rpow ha (by norm_num), ?_⟩
   rw [Real.rpow_inv_natCast_pow (n := 3) (zero_le_one.trans ha) (by decide)]
-  dsimp [a]
   field_simp
 
 private theorem exp_nat_le (m : ℕ) : Real.exp m ≤ 3 ^ m := by
@@ -44,23 +42,17 @@ theorem thin_tail {α : Type*} [Fintype α] [DecidableEq α]
     (∑ s : Finset α, if 3 * m ≤ 2 * (T ∩ s).card then wt p s else 0)
       ≤ (3 / 64 : ℝ) ^ m * ((m : ℝ) / N) ^ m := by
   let q := (3 * m + 1) / 2
-  have he (s : Finset α) : 3 * m ≤ 2 * (T ∩ s).card ↔ q ≤ (T ∩ s).card := by
-    dsimp [q]
-    omega
+  have he (k : ℕ) : 3 * m ≤ 2 * k ↔ q ≤ k := by dsimp [q]; omega
   simp_rw [he]
   have ht0 := zero_lt_one.trans_le ht
   have hm0 : (0 : ℝ) < m := by exact_mod_cast hm
-  have hc : t ^ 3 = (64 * N / m) ^ 2 := by
-    rw [div_pow, eq_div_iff (by positivity)]
-    exact hcube
+  have hc : t ^ 3 = (64 * N / m) ^ 2 := by rwa [div_pow, eq_div_iff (by positivity)]
   have hpow : (64 * N / m) ^ m ≤ t ^ q := by
     apply le_of_sq_le_sq _ (by positivity)
     rw [← pow_mul, mul_comm m 2, pow_mul, ← hc, ← pow_mul, ← pow_mul]
     exact pow_le_pow_right₀ ht (by dsimp [q]; omega)
-  have htail := (sum_wt_tail hp T t ht q).trans
-    ((Real.exp_le_exp.mpr hmean).trans (exp_nat_le m))
   apply le_of_mul_le_mul_right _ (pow_pos ht0 q)
-  apply htail.trans
+  refine (sum_wt_tail hp T t ht q).trans ((Real.exp_le_exp.mpr hmean).trans ((exp_nat_le m).trans ?_))
   calc
     (3 : ℝ) ^ m = (3 / 64 : ℝ) ^ m * ((m : ℝ) / N) ^ m * (64 * N / m) ^ m := by
       rw [← mul_pow, ← mul_pow]

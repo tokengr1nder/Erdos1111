@@ -48,15 +48,8 @@ def Conjecture : Prop :=
 theorem cliqueNum_lt_iff_cliqueFree {V : Type*} [Finite V]
     (G : SimpleGraph V) (t : ℕ) :
     G.cliqueNum < t ↔ G.CliqueFree t := by
-  constructor
-  · intro h S hS
-    have hle : t ≤ G.cliqueNum := by
-      simpa [hS.card_eq] using hS.isClique.card_le_cliqueNum
-    exact (Nat.not_le_of_lt h) hle
-  · intro h
-    by_contra hn
-    have hle : t ≤ G.cliqueNum := Nat.not_lt.mp hn
-    obtain ⟨S, hS⟩ := G.exists_isNClique_cliqueNum
-    exact h.mono hle S hS
+  obtain ⟨S, hS⟩ := G.exists_isNClique_cliqueNum
+  exact ⟨fun h _ hc => h.not_ge (hc.card_eq ▸ hc.isClique.card_le_cliqueNum),
+    fun hf => lt_of_not_ge fun h => hf.mono h S hS⟩
 
 end Erdos1111

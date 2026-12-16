@@ -46,11 +46,7 @@ private theorem six_card (f : Fin 4 → Vtx r n) (hf : Function.Injective f) :
     change oriented (f e.1) (f e.2) = oriented (f g.1) (f g.2) at heq
     unfold oriented at heq
     split at heq <;> split at heq <;>
-      simp only [Prod.mk.injEq, hf.eq_iff] at heq
-    · exact Prod.ext heq.1 heq.2
-    · exact (lt_asymm h₁ (by rw [heq.1, heq.2]; exact h₂)).elim
-    · exact (lt_asymm h₁ (by rw [heq.1, heq.2]; exact h₂)).elim
-    · exact Prod.ext heq.2 heq.1
+      simp only [Prod.mk.injEq, hf.eq_iff] at heq <;> exact Prod.ext (by omega) (by omega)
 
 private theorem six_of_clique {s : Finset (Ed r n)} (h : ¬(graph s).CliqueFree 4) :
     ∃ f : Fin 4 → Vtx r n, Function.Injective f ∧ six f ⊆ s := by
@@ -73,8 +69,7 @@ private theorem clique_arithmetic (M : ℝ) (hn : 0 < n)
     _ = ((r : ℝ)^4 * M^6) / (n : ℝ)^2 := by field_simp
     _ ≤ 1 / 4 := by
       rw [div_le_div_iff₀ (by positivity) (by norm_num), one_mul]
-      rw [mul_comm _ (4 : ℝ), ← mul_assoc]
-      exact hbig
+      simpa only [mul_comm _ (4 : ℝ), ← mul_assoc] using hbig
 
 /-- A union bound over the ordered quadruples of vertices. -/
 theorem clique_bound (p : Ed r n → ℝ) (M : ℝ) (hn : 0 < n) (hM : 1 ≤ M)
@@ -83,11 +78,6 @@ theorem clique_bound (p : Ed r n → ℝ) (M : ℝ) (hn : 0 < n) (hM : 1 ≤ M)
     (∑ s : Finset (Ed r n), if ¬(graph s).CliqueFree 4 then wt p s else 0) ≤ 1/4 := by
   let hit (f : Fin 4 → Vtx r n) (s : Finset (Ed r n)) :=
     if Function.Injective f ∧ six f ⊆ s then wt p s else 0
-  have hnn (f : Fin 4 → Vtx r n) (s : Finset (Ed r n)) : 0 ≤ hit f s := by
-    unfold hit
-    split
-    · exact wt_nonneg hp s
-    · exact le_rfl
   have hfixed (f : Fin 4 → Vtx r n) :
       (∑ s : Finset (Ed r n), hit f s) ≤ (M / n)^6 := by
     by_cases hf : Function.Injective f
@@ -99,20 +89,12 @@ theorem clique_bound (p : Ed r n → ℝ) (M : ℝ) (hn : 0 < n) (hM : 1 ≤ M)
     · simp only [hit, hf, false_and, ite_false, Finset.sum_const_zero]
       exact pow_nonneg (div_nonneg (zero_le_one.trans hM) (Nat.cast_nonneg _)) _
   calc
-    _ ≤ ∑ s : Finset (Ed r n), ∑ f : Fin 4 → Vtx r n, hit f s := by
-      apply Finset.sum_le_sum
-      intro s _
-      split
-      · obtain ⟨f, hf⟩ := six_of_clique ‹¬(graph s).CliqueFree 4›
-        have h := Finset.single_le_sum (f := fun g => hit g s)
-          (fun g _ => hnn g s) (Finset.mem_univ f)
-        exact le_trans (le_of_eq (show hit f s = wt p s from ite_eq_left hf).symm) h
-      · exact Finset.sum_nonneg fun f _ => hnn f s
-    _ = ∑ f : Fin 4 → Vtx r n, ∑ s : Finset (Ed r n), hit f s := Finset.sum_comm
+    _ ≤ ∑ f : Fin 4 → Vtx r n, ∑ s : Finset (Ed r n), hit f s :=
+      wt_union_bound hp (P := fun s => ¬(graph s).CliqueFree 4)
+        (fun (f : Fin 4 → Vtx r n) s => Function.Injective f ∧ six f ⊆ s)
+        (fun _ h => six_of_clique h)
     _ ≤ ∑ _f : Fin 4 → Vtx r n, (M / n)^6 := Finset.sum_le_sum fun f _ => hfixed f
-    _ = ((r : ℝ) * n)^4 * (M / n)^6 := by
-      rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Fintype.card_fun]
-      simp [Vtx]
+    _ = ((r : ℝ) * n)^4 * (M / n)^6 := by simp [Vtx]
     _ ≤ 1 / 4 := clique_arithmetic M hn hbig
 
 end Erdos1111.LiuMeng

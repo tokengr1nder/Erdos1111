@@ -20,6 +20,21 @@ namespace Erdos1111
 
 universe u
 
+private def colorUnion {V : Type u} [DecidableEq V] (G : SimpleGraph V)
+    (A B : Finset V) {α : Type} (a : ↥(A : Set V) → α) (b : ↥(B : Set V) → α)
+    (ha : ∀ x y : (A : Set V), G.Adj x.val y.val → a x ≠ a y)
+    (hb : ∀ x y : (B : Set V), G.Adj x.val y.val → b x ≠ b y)
+    (hab : ∀ (x : (A : Set V)) (y : (B : Set V)), G.Adj x.val y.val → a x ≠ b y) :
+    (G.induce ((A ∪ B : Finset V) : Set V)).Coloring α := by
+  refine SimpleGraph.Coloring.mk (fun x => if hx : x.1 ∈ A then a ⟨x.1, hx⟩
+    else b ⟨x.1, (Finset.mem_union.mp x.2).resolve_left hx⟩) ?_
+  intro x y h
+  by_cases hx : x.1 ∈ A <;> by_cases hy : y.1 ∈ A <;> simp only [hx, hy, ↓reduceDIte]
+  · exact ha _ _ h
+  · exact hab _ _ h
+  · exact (hab ⟨y.1, hy⟩ ⟨x.1, (Finset.mem_union.mp x.2).resolve_left hx⟩ h.symm).symm
+  · exact hb _ _ h
+
 /-- An independent finite extension can be colored using the existing palette when each
 new vertex sees fewer vertices of the old set than there are colors. -/
 theorem colorable_induce_union_of_independent_degree_lt
@@ -34,49 +49,20 @@ theorem colorable_induce_union_of_independent_degree_lt
   let used (y : V) : Finset (Fin n) :=
     (A.filter (G.Adj y)).attach.image fun z =>
       C ⟨z.1, (Finset.mem_filter.mp z.2).1⟩
-  have hused_mem (y x : V) (hx : x ∈ A) (hyx : G.Adj y x) :
-      C ⟨x, hx⟩ ∈ used y := by
-    apply Finset.mem_image.mpr
-    refine ⟨⟨x, Finset.mem_filter.mpr ⟨hx, hyx⟩⟩, by simp, rfl⟩
-  have hmissing (y : V) (hy : y ∈ B) : ∃ c : Fin n, c ∉ used y := by
-    have hcard : (used y).card < Fintype.card (Fin n) := by
-      calc
-        (used y).card ≤ (A.filter (G.Adj y)).attach.card := Finset.card_image_le
-        _ = (A.filter (G.Adj y)).card := Finset.card_attach
-        _ < n := hdegree y hy
-        _ = Fintype.card (Fin n) := by simp
-    have hne := (Finset.card_lt_iff_ne_univ (used y)).mp hcard
-    by_contra hnone
-    apply hne
-    ext c
-    simp only [Finset.mem_univ, iff_true]
-    by_contra hc
-    exact hnone ⟨c, hc⟩
-  let pick (y : {y : V // y ∈ B}) : Fin n := Classical.choose (hmissing y.1 y.2)
-  have hpick (y : {y : V // y ∈ B}) : pick y ∉ used y.1 :=
-    Classical.choose_spec (hmissing y.1 y.2)
-  let colour : {x : V // x ∈ (A ∪ B : Finset V)} → Fin n := fun x =>
-    if hx : x.1 ∈ A then C ⟨x.1, hx⟩
-    else pick ⟨x.1, (Finset.mem_union.mp x.2).resolve_left hx⟩
-  refine ⟨SimpleGraph.Coloring.mk colour ?_⟩
-  intro x y hxy
-  by_cases hx : x.1 ∈ A
-  · by_cases hy : y.1 ∈ A
-    · simp only [colour, dite_eq_left hx, dite_eq_left hy]
-      exact C.valid (show (G.induce (A : Set V)).Adj ⟨x.1, hx⟩ ⟨y.1, hy⟩ from hxy)
-    · simp only [colour, dite_eq_left hx, dite_eq_right hy]
-      intro heq
-      apply hpick ⟨y.1, (Finset.mem_union.mp y.2).resolve_left hy⟩
-      rw [← heq]
-      exact hused_mem y.1 x.1 hx (G.adj_symm hxy)
-  · by_cases hy : y.1 ∈ A
-    · simp only [colour, dite_eq_right hx, dite_eq_left hy]
-      intro heq
-      apply hpick ⟨x.1, (Finset.mem_union.mp x.2).resolve_left hx⟩
-      rw [heq]
-      exact hused_mem x.1 y.1 hy hxy
-    · exact (hB ((Finset.mem_union.mp x.2).resolve_left hx)
-        ((Finset.mem_union.mp y.2).resolve_left hy) (G.ne_of_adj hxy) hxy).elim
+  have hmissing (y : (B : Set V)) : ∃ c : Fin n, c ∉ used y := by
+    have hcard : (used y).card < (Finset.univ : Finset (Fin n)).card := by
+      apply lt_of_le_of_lt Finset.card_image_le
+      simpa only [Finset.card_attach, Finset.card_univ, Fintype.card_fin] using hdegree y y.2
+    obtain ⟨c, _, hc⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
+    exact ⟨c, hc⟩
+  obtain ⟨pick, hpick⟩ := Classical.axiomOfChoice hmissing
+  refine ⟨colorUnion G A B C pick (fun x y h => C.valid (v := x) (w := y) h)
+    (fun x y h => (hB x.2 y.2 (G.ne_of_adj h) h).elim) ?_⟩
+  intro x y h heq
+  apply hpick y
+  rw [← heq]
+  exact Finset.mem_image.mpr
+    ⟨⟨x.1, Finset.mem_filter.mpr ⟨x.2, G.adj_symm h⟩⟩, by simp, rfl⟩
 
 /-- Disjoint palettes color the union of two finite induced regions. -/
 theorem colorable_induce_union_add
@@ -84,26 +70,11 @@ theorem colorable_induce_union_add
     (hA : (G.induce (A : Set V)).Colorable m)
     (hB : (G.induce (B : Set V)).Colorable n) :
     (G.induce ((A ∪ B : Finset V) : Set V)).Colorable (m + n) := by
-  classical
-  let CA : (G.induce (A : Set V)).Coloring (Fin m) := hA.some
-  let CB : (G.induce (B : Set V)).Coloring (Fin n) := hB.some
-  let colour (x : {x : V // x ∈ (A ∪ B : Finset V)}) : Sum (Fin m) (Fin n) :=
-    if hx : x.1 ∈ A then Sum.inl (CA ⟨x.1, hx⟩)
-    else Sum.inr (CB ⟨x.1, (Finset.mem_union.mp x.2).resolve_left hx⟩)
-  let D : (G.induce ((A ∪ B : Finset V) : Set V)).Coloring (Sum (Fin m) (Fin n)) :=
-    SimpleGraph.Coloring.mk colour (by
-      intro x y hxy
-      by_cases hx : x.1 ∈ A
-      · by_cases hy : y.1 ∈ A
-        · simp only [colour, dite_eq_left hx, dite_eq_left hy, ne_eq, Sum.inl.injEq]
-          exact CA.valid (show (G.induce (A : Set V)).Adj ⟨x.1, hx⟩ ⟨y.1, hy⟩ from hxy)
-        · simp [colour, hx, hy]
-      · by_cases hy : y.1 ∈ A
-        · simp [colour, hx, hy]
-        · simp only [colour, dite_eq_right hx, dite_eq_right hy, ne_eq, Sum.inr.injEq]
-          exact CB.valid (show (G.induce (B : Set V)).Adj
-            ⟨x.1, (Finset.mem_union.mp x.2).resolve_left hx⟩
-            ⟨y.1, (Finset.mem_union.mp y.2).resolve_left hy⟩ from hxy))
+  let D := colorUnion G A B (α := Sum (Fin m) (Fin n))
+    (fun x => .inl (hA.some x)) (fun y => .inr (hB.some y))
+    (fun x y h e => hA.some.valid (v := x) (w := y) h (Sum.inl.inj e))
+    (fun x y h e => hB.some.valid (v := x) (w := y) h (Sum.inr.inj e))
+    (fun _ _ _ e => nomatch e)
   simpa using D.colorable
 
 theorem exists_minimum_core
@@ -113,15 +84,11 @@ theorem exists_minimum_core
       ∀ T : Finset V, T ⊆ U → ¬(G.induce (T : Set V)).Colorable c → A.card ≤ T.card := by
   classical
   let bad := U.powerset.filter fun A : Finset V => ¬(G.induce (A : Set V)).Colorable c
-  have hbad : bad.Nonempty :=
+  obtain ⟨A, hA, hmin⟩ := Finset.exists_min_image bad Finset.card
     ⟨U, Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr (Finset.Subset.refl U), hnot⟩⟩
-  obtain ⟨A, hA, hmin⟩ := Finset.exists_min_image bad Finset.card hbad
-  have hAU : A ⊆ U := Finset.mem_powerset.mp (Finset.mem_filter.mp hA).1
-  have hAnot : ¬(G.induce (A : Set V)).Colorable c := (Finset.mem_filter.mp hA).2
-  have hminimum (T : Finset V) (hTU : T ⊆ U)
-      (hT : ¬(G.induce (T : Set V)).Colorable c) : A.card ≤ T.card :=
-    hmin T (Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr hTU, hT⟩)
-  exact ⟨A, hAU, hAnot, hminimum⟩
+  obtain ⟨hAU, hAnot⟩ := Finset.mem_filter.mp hA
+  exact ⟨A, Finset.mem_powerset.mp hAU, hAnot, fun T hTU hT =>
+    hmin T (Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr hTU, hT⟩)⟩
 
 /-- To bound degrees inside the core, cardinality minimality is needed only
 against induced subsets of that core. The palette-zero case is included. -/
@@ -134,26 +101,17 @@ theorem le_neighbor_card_of_restricted_minimum_cardinality_core
   classical
   have hdelete : (G.induce ((A.erase v : Finset V) : Set V)).Colorable n := by
     by_contra hbad
-    have hle := hminimum (A.erase v) (Finset.erase_subset v A) hbad
-    have hlt := Finset.card_erase_lt_of_mem hv
-    omega
-  have hcover : A.erase v ∪ {v} = A := by
-    ext x
-    by_cases hxv : x = v
-    · subst x
-      simp [hv]
-    · simp [hxv]
+    exact (Finset.card_erase_lt_of_mem hv).not_ge
+      (hminimum _ (Finset.erase_subset _ _) hbad)
   by_contra! hlt
-  have hind : G.IsIndepSet (({v} : Finset V) : Set V) := by
-    intro x hx y hy hne
-    exact (hne ((Finset.mem_singleton.mp hx).trans (Finset.mem_singleton.mp hy).symm)).elim
-  have hcol := colorable_induce_union_of_independent_degree_lt G (A.erase v) {v} n
-    hind hdelete (by
-      intro y hy
-      obtain rfl := Finset.mem_singleton.mp hy
-      exact lt_of_le_of_lt (Finset.card_le_card
-        (Finset.filter_subset_filter _ (Finset.erase_subset _ _))) hlt)
-  rw [hcover] at hcol
-  exact hnot hcol
+  apply hnot
+  rw [← Finset.insert_erase hv, ← Finset.union_singleton]
+  refine colorable_induce_union_of_independent_degree_lt G _ _ _ ?_ hdelete ?_
+  · rw [Finset.coe_singleton]
+    exact Set.pairwise_singleton _ _
+  · intro y hy
+    obtain rfl := Finset.mem_singleton.mp hy
+    exact lt_of_le_of_lt (Finset.card_le_card
+      (Finset.filter_subset_filter _ (Finset.erase_subset _ _))) hlt
 
 end Erdos1111

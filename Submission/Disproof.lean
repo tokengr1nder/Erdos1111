@@ -44,21 +44,15 @@ theorem exists_good (r : ℕ) (hr : 0 < r) :
   have hp (e : Ed r n) : p e ∈ Set.Icc (0 : ℝ) 1 :=
     ⟨div_nonneg (pow_nonneg (zero_le_one.trans (hD1 _ _)) _) hn'.le,
       (hub e).trans ((div_le_one hn').mpr hMn)⟩
-  have hL := link_bound D p hr hn hD hp (fun _ => rfl)
-  have hS := sparse_bound D p hr hn hD1 hbig hp (fun _ => rfl)
-  have hK := clique_bound p M hn hM hp hub hlarge
-  by_contra h
-  have htotal : (∑ s : Finset (Ed r n), wt p s) ≤
-      ∑ s : Finset (Ed r n), ((if ¬Linked D s then wt p s else 0) +
-        (if ¬Sparse D s then wt p s else 0) +
-        (if ¬(graph s).CliqueFree 4 then wt p s else 0)) := by
-    refine Finset.sum_le_sum fun s _ => ?_
-    have hw := wt_nonneg hp s
-    have hbad : ¬(Linked D s ∧ Sparse D s ∧ (graph s).CliqueFree 4) :=
-      fun hs => h ⟨n, D, s, hn, hDR, hO, hs⟩
-    split_ifs <;> first | linarith only [hw] | exact (hbad (by tauto)).elim
-  rw [sum_wt, Finset.sum_add_distrib, Finset.sum_add_distrib] at htotal
-  linarith only [htotal, hL, hS, hK]
+  have hsum : (∑ s, ((if ¬Linked D s then wt p s else 0) +
+      (if ¬Sparse D s then wt p s else 0) + (if ¬(graph s).CliqueFree 4 then wt p s else 0))) <
+      ∑ s, wt p s := by
+    rw [sum_wt, Finset.sum_add_distrib, Finset.sum_add_distrib]
+    linarith only [link_bound D p hr hn hD hp (fun _ => rfl),
+      sparse_bound D p hr hn hD1 hbig hp (fun _ => rfl), clique_bound p M hn hM hp hub hlarge]
+  obtain ⟨s, _, hs⟩ := Finset.exists_lt_of_sum_lt hsum
+  refine ⟨n, D, s, hn, hDR, hO, ?_⟩
+  split_ifs at hs <;> first | linarith only [hs, wt_nonneg hp s] | tauto
 
 /-- For every positive threshold there is a finite four-clique-free graph
 reaching it in which no two anticomplete sets both require seven colors. -/

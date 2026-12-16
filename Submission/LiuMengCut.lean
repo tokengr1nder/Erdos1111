@@ -37,10 +37,9 @@ private theorem degree_count_le (s : Finset (Ed r n)) (X : Finset (Vtx r n))
     obtain ⟨hxy, hadj⟩ := Finset.mem_filter.mp h
     obtain ⟨hx, hy⟩ := Finset.mem_product.mp hxy
     rcases hadj with ⟨hlt, hs⟩ | ⟨hlt, hs⟩
-    · exact Finset.mem_union_left _ (Finset.mem_inter.mpr
-        ⟨Finset.mem_filter.mpr ⟨hxy, hlt⟩, hs⟩)
-    · exact Finset.mem_union_right _ (Finset.mem_image.mpr ⟨(y, x), Finset.mem_inter.mpr
-        ⟨Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨hy, hx⟩, hlt⟩, hs⟩, rfl⟩)
+    · exact Finset.mem_union_left _ (by simp [F, arcs, hx, hy, hlt, hs])
+    · exact Finset.mem_union_right _ (Finset.mem_image.mpr
+        ⟨(y, x), by simp [F, arcs, hx, hy, hlt, hs], rfl⟩)
   rw [← heq, two_mul]
   exact (Finset.card_le_card hsub).trans
     ((Finset.card_union_le _ _).trans (Nat.add_le_add_left Finset.card_image_le _))
@@ -68,8 +67,7 @@ private theorem colorable_of_thin {D : Fin r → Fin r → ℝ} {s : Finset (Ed 
     ((graph s).induce (X : Set _)).Colorable 3 := by
   classical
   by_contra hnot
-  obtain ⟨Q, hQX, hQnot, hQmin⟩ :=
-    exists_minimum_core (graph s) X 3 hnot
+  obtain ⟨Q, hQX, hQnot, hQmin⟩ := exists_minimum_core (graph s) X 3 hnot
   have hQ : Q.Nonempty := by
     by_contra he
     apply hQnot
@@ -89,12 +87,11 @@ private theorem colorable_of_thin {D : Fin r → Fin r → ℝ} {s : Finset (Ed 
 
 private theorem mem_block_of_large {X : Finset (Vtx r n)} {i : Fin r} {d : ℝ}
     (h : (n : ℝ) < (fiber X i).card * d) : ∃ x ∈ X, x.1 = i := by
-  have hpos : 0 < (fiber X i).card := by
-    apply Nat.pos_of_ne_zero
+  have hne : (fiber X i).card ≠ 0 := by
     intro hz
     rw [hz, Nat.cast_zero, zero_mul] at h
-    exact (not_lt.mpr (Nat.cast_nonneg n)) h
-  obtain ⟨x, hx⟩ := Finset.card_pos.mp hpos
+    exact (Nat.cast_nonneg n).not_gt h
+  obtain ⟨x, hx⟩ := Finset.card_pos.mp (Nat.pos_of_ne_zero hne)
   exact ⟨x, Finset.mem_filter.mp hx⟩
 
 private theorem two_strong_pairs {D : Fin r → Fin r → ℝ} {s : Finset (Ed r n)}
@@ -139,14 +136,12 @@ private theorem link_of_separated_pairs
   have hik := hij.1.trans_le hjk
   have hjl := hjk.trans_lt hkl.1
   have hil := hik.trans hkl.1
-  have hua : (n : ℝ) ≤ (fiber A i).card * D i l :=
-    hij.2.1.le.trans (mul_le_mul_of_nonneg_left (hO i j i l hij.1 hil (.inl hjl))
-      (Nat.cast_nonneg _))
-  have hvb : (n : ℝ) ≤ (fiber B l).card * D i l :=
-    hkl.2.2.le.trans (mul_le_mul_of_nonneg_left (hO k l i l hkl.1 hil (.inr ⟨rfl, hik⟩))
-      (Nat.cast_nonneg _))
   obtain ⟨x, hx, y, hy, hxy⟩ := hL i l hil (fiber A i) (fiber B l)
-    (fun _ h => (Finset.mem_filter.mp h).2) (fun _ h => (Finset.mem_filter.mp h).2) hua hvb
+    (fun _ h => (Finset.mem_filter.mp h).2) (fun _ h => (Finset.mem_filter.mp h).2)
+    (hij.2.1.le.trans (mul_le_mul_of_nonneg_left (hO i j i l hij.1 hil (.inl hjl))
+      (Nat.cast_nonneg _)))
+    (hkl.2.2.le.trans (mul_le_mul_of_nonneg_left (hO k l i l hkl.1 hil (.inr ⟨rfl, hik⟩))
+      (Nat.cast_nonneg _)))
   obtain ⟨hxA, hxi⟩ := Finset.mem_filter.mp hx
   obtain ⟨hyB, hyl⟩ := Finset.mem_filter.mp hy
   have hlt : x.1 < y.1 := by rw [hxi, hyl]; exact hil
@@ -163,17 +158,14 @@ theorem noPair_of_good {D : Fin r → Fin r → ℝ} {s : Finset (Ed r n)}
       ¬((graph s).induce (X.toFinset : Set _)).Colorable 6 := by
     rw [Set.coe_toFinset]
     intro hc
-    have hle : (7 : ℕ∞) ≤ (6 : ℕ∞) := h.trans hc.chromaticNumber_le
-    exact (by decide : ¬(7 : ℕ∞) ≤ (6 : ℕ∞)) hle
+    exact (by decide : ¬(7 : ℕ∞) ≤ (6 : ℕ∞)) (h.trans hc.chromaticNumber_le)
   obtain ⟨i, j, k, l, hij, hjk, hkl⟩ := two_strong_pairs hS A.toFinset (high A hA)
   obtain ⟨u, v, w, z, huv, hvw, hwz⟩ := two_strong_pairs hS B.toFinset (high B hB)
   have hab' : NoCrossEdges (graph s) (A.toFinset : Set _) (B.toFinset : Set _) := by
     simpa only [Set.coe_toFinset] using hab
   rcases le_total j v with hjv | hvj
   · exact link_of_separated_pairs hO hL hab' hij (hjv.trans hvw) hwz
-  · have hba : NoCrossEdges (graph s) (B.toFinset : Set _) (A.toFinset : Set _) := by
-      intro _ hb _ ha h
-      exact hab' ha hb h.symm
-    exact link_of_separated_pairs hO hL hba huv (hvj.trans hjk) hkl
+  · exact link_of_separated_pairs hO hL (fun ⦃_⦄ ha ⦃_⦄ hb h => hab' hb ha h.symm)
+      huv (hvj.trans hjk) hkl
 
 end Erdos1111.LiuMeng

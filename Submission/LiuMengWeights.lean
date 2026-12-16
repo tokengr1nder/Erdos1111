@@ -26,11 +26,23 @@ noncomputable def wt (p : α → ℝ) (s : Finset α) : ℝ :=
 
 theorem wt_nonneg {p : α → ℝ} (hp : ∀ i, p i ∈ Set.Icc (0 : ℝ) 1)
     (s : Finset α) : 0 ≤ wt p s := by
-  apply Finset.prod_nonneg
-  intro i _
+  exact Finset.prod_nonneg fun i _ => by
+    split <;> first | exact (hp i).1 | exact sub_nonneg.mpr (hp i).2
+
+/-- Bound a bad event by summing the weights of its possible witnesses. -/
+theorem wt_union_bound {β : Type*} [Fintype β] {p : α → ℝ}
+    (hp : ∀ i, p i ∈ Set.Icc (0 : ℝ) 1) {P : Finset α → Prop} [DecidablePred P]
+    (Q : β → Finset α → Prop) [∀ b, DecidablePred (Q b)]
+    (cover : ∀ s, P s → ∃ b, Q b s) :
+    (∑ s, if P s then wt p s else 0) ≤ ∑ b, ∑ s, if Q b s then wt p s else 0 := by
+  conv_rhs => rw [Finset.sum_comm]
+  refine Finset.sum_le_sum fun s _ => ?_
+  have hn (b : β) (_ : b ∈ Finset.univ) : 0 ≤ if Q b s then wt p s else 0 := by
+    split <;> first | exact wt_nonneg hp s | exact le_rfl
   split
-  · exact (hp i).1
-  · exact sub_nonneg.mpr (hp i).2
+  · obtain ⟨b, hb⟩ := cover s ‹P s›
+    simpa only [ite_eq_left hb] using Finset.single_le_sum hn (Finset.mem_univ b)
+  · exact Finset.sum_nonneg hn
 
 private theorem sum_choices (f g : α → ℝ) :
     (∑ s : Finset α, ∏ i, if i ∈ s then f i else g i) = ∏ i, (f i + g i) := by
@@ -56,37 +68,27 @@ theorem sum_wt_transform (p : α → ℝ) (T : Finset α) (x y : ℝ) :
   let g (i : α) := if i ∈ T then (1 - p i) * y else 1 - p i
   calc
     _ = ∑ s : Finset α, ∏ i, if i ∈ s then f i else g i := by
-      apply Finset.sum_congr rfl
-      intro s _
+      refine Finset.sum_congr rfl fun s _ => ?_
       unfold wt
       rw [← Finset.prod_ite_mem_eq T (fun i => if i ∈ s then x else y),
         ← Finset.prod_mul_distrib]
-      apply Finset.prod_congr rfl
-      intro i _
+      refine Finset.prod_congr rfl fun i _ => ?_
       by_cases hT : i ∈ T <;> by_cases hs : i ∈ s <;> simp [f, g, hT, hs]
     _ = ∏ i, (f i + g i) := sum_choices f g
     _ = _ := by
       rw [← Finset.prod_ite_mem_eq T (fun i => p i * x + (1 - p i) * y)]
-      apply Finset.prod_congr rfl
-      intro i _
+      refine Finset.prod_congr rfl fun i _ => ?_
       by_cases hT : i ∈ T <;> simp [f, g, hT]
 
 theorem sum_wt_miss {p : α → ℝ} (hp : ∀ i, p i ∈ Set.Icc (0 : ℝ) 1)
     (T : Finset α) :
     (∑ s : Finset α, if Disjoint T s then wt p s else 0) ≤ Real.exp (-(∑ i ∈ T, p i)) := by
+  have swap (c : Prop) [Decidable c] :
+      (if c then (0 : ℝ) else 1) = if ¬c then 1 else 0 := by rw [ite_not]
   calc
-    _ = ∑ s : Finset α, wt p s * ∏ i ∈ T, if i ∈ s then (0 : ℝ) else 1 := by
-      apply Finset.sum_congr rfl
-      intro s _
-      by_cases h : Disjoint T s
-      · have hprod : (∏ i ∈ T, if i ∈ s then (0 : ℝ) else 1) = 1 :=
-          Finset.prod_eq_one fun _ hi => ite_eq_right (Finset.disjoint_left.mp h hi)
-        rw [ite_eq_left h, hprod, mul_one]
-      · obtain ⟨i, hi, his⟩ := Finset.not_disjoint_iff.mp h
-        have hprod : (∏ j ∈ T, if j ∈ s then (0 : ℝ) else 1) = 0 :=
-          Finset.prod_eq_zero hi (ite_eq_left his)
-        rw [ite_eq_right h, hprod, mul_zero]
-    _ = ∏ i ∈ T, (1 - p i) := by rw [sum_wt_transform]; simp
+    _ = ∏ i ∈ T, (1 - p i) := by
+      simpa only [swap, Finset.prod_boole, Finset.disjoint_left, mul_ite, mul_one,
+        mul_zero, zero_add] using sum_wt_transform p T 0 1
     _ ≤ ∏ i ∈ T, Real.exp (-p i) :=
       Finset.prod_le_prod₀ (fun i _ => sub_nonneg.mpr (hp i).2)
         (fun i _ => Real.one_sub_le_exp_neg (p i))
@@ -95,19 +97,8 @@ theorem sum_wt_miss {p : α → ℝ} (hp : ∀ i, p i ∈ Set.Icc (0 : ℝ) 1)
 theorem sum_wt_hit {p : α → ℝ} (_hp : ∀ i, p i ∈ Set.Icc (0 : ℝ) 1)
     (T : Finset α) :
     (∑ s : Finset α, if T ⊆ s then wt p s else 0) = ∏ i ∈ T, p i := by
-  calc
-    _ = ∑ s : Finset α, wt p s * ∏ i ∈ T, if i ∈ s then (1 : ℝ) else 0 := by
-      apply Finset.sum_congr rfl
-      intro s _
-      by_cases h : T ⊆ s
-      · have hprod : (∏ i ∈ T, if i ∈ s then (1 : ℝ) else 0) = 1 :=
-          Finset.prod_eq_one fun _ hi => ite_eq_left (h hi)
-        rw [ite_eq_left h, hprod, mul_one]
-      · obtain ⟨i, hi, his⟩ := Finset.not_subset.mp h
-        have hprod : (∏ j ∈ T, if j ∈ s then (1 : ℝ) else 0) = 0 :=
-          Finset.prod_eq_zero hi (ite_eq_right his)
-        rw [ite_eq_right h, hprod, mul_zero]
-    _ = _ := by rw [sum_wt_transform]; simp
+  simpa only [Finset.prod_boole, Finset.subset_iff, mul_ite, mul_zero, mul_one,
+    add_zero] using sum_wt_transform p T 1 0
 
 theorem sum_wt_tail {p : α → ℝ} (hp : ∀ i, p i ∈ Set.Icc (0 : ℝ) 1)
     (T : Finset α) (t : ℝ) (ht : 1 ≤ t) (q : ℕ) :

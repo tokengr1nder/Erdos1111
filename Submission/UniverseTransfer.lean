@@ -39,11 +39,8 @@ theorem NoCrossEdges.image_iso (f : G ≃g H) {A B : Set V}
 theorem HasPair.image_iso (f : G ≃g H) {c : ℕ} (h : HasPair G c) : HasPair H c := by
   rcases h with ⟨A, B, hdisj, hanti, hA, hB⟩
   refine ⟨f.toEquiv '' A, f.toEquiv '' B,
-    Set.disjoint_image_of_injective f.injective hdisj, hanti.image_iso f, ?_, ?_⟩
-  · rw [← SimpleGraph.chromaticNumber_congr (f.induce f.toEquiv.bijOn_image)]
-    exact hA
-  · rw [← SimpleGraph.chromaticNumber_congr (f.induce f.toEquiv.bijOn_image)]
-    exact hB
+    Set.disjoint_image_of_injective f.injective hdisj, hanti.image_iso f, ?_, ?_⟩ <;>
+    rwa [← SimpleGraph.chromaticNumber_congr (f.induce f.toEquiv.bijOn_image)]
 
 /-- The target-pair predicate is invariant under graph isomorphism. -/
 theorem hasPair_congr (f : G ≃g H) {c : ℕ} : HasPair G c ↔ HasPair H c :=
@@ -70,16 +67,8 @@ theorem chromaticNumber_graphULift (G : SimpleGraph V) :
 
 /-- A lifted graph is the ordinary graph-map along the inverse `ULift` equivalence. -/
 theorem graphULift_eq_map (G : SimpleGraph V) :
-    graphULift.{u} G = G.map Equiv.ulift.symm.toEmbedding := by
-  ext x y
-  simp only [graphULift, SimpleGraph.comap_adj, SimpleGraph.map_adj]
-  constructor
-  · intro h
-    exact ⟨x.down, y.down, h, by cases x; rfl, by cases y; rfl⟩
-  · rintro ⟨a, b, hab, ha, hb⟩
-    subst x
-    subst y
-    simpa using hab
+    graphULift.{u} G = G.map Equiv.ulift.symm.toEmbedding :=
+  (SimpleGraph.map_symm G Equiv.ulift).symm
 
 /-- Clique-freeness (for a nonempty vertex type) is unchanged by universe lifting. -/
 theorem cliqueFree_graphULift_iff [Nonempty V] (G : SimpleGraph V) (n : ℕ) :
@@ -97,13 +86,10 @@ theorem not_works_of_counterexample_zero
     {V : Type} [Fintype V] [Nonempty V] {t c d : ℕ} (G : SimpleGraph V)
     (hchrom : (d : ℕ∞) ≤ G.chromaticNumber) (hclique : G.cliqueNum < t)
     (hpair : ¬HasPair G c) : ¬Works.{u} t c d := by
-  intro hworks
-  apply hpair
-  apply (hasPair_graphULift_iff (G := G) c).mp
-  apply hworks (ULift.{u} V) (graphULift G)
-  · simpa only [chromaticNumber_graphULift] using hchrom
-  · rw [cliqueNum_lt_iff_cliqueFree] at hclique ⊢
-    exact (cliqueFree_graphULift_iff (G := G) t).mpr hclique
+  refine fun hw => hpair ((hasPair_graphULift_iff G c).mp
+    (hw (ULift.{u} V) (graphULift G) ?_ ?_))
+  · rwa [chromaticNumber_graphULift]
+  · simpa only [cliqueNum_lt_iff_cliqueFree, cliqueFree_graphULift_iff] using hclique
 
 end ULift
 
